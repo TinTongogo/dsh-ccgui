@@ -181,11 +181,15 @@ DSH 设置里的「CC GUI 设置」可以调整 CLI 菜单的顺序和开关，�
 | Kimi CLI | 尚未验证 | 尚未验证 |
 | Codex CLI | 不询问，直接执行 | 回合结束；**已启动的命令继续跑** |
 | PI CLI | 不询问，直接执行 | 命令结束 |
-| OMP CLI | 不询问，直接执行 | 回合结束 |
+| OMP CLI | 早期实测直接执行，部分版本在 ACP 下会逐次询问，见下方说明 | 回合结束 |
 | OpenCode | 按它的权限配置询问，走 DSH 审批卡片 | 命令结束 |
 | CodeBuddy CLI | 尚未验证 | 尚未验证 |
 
 继续跑的后台命令在会话关闭时才结束。表中是默认配置下在一台机器上的实测结果，配置和版本不同结果也可能不同。
+
+**OMP 每次执行命令都要审批怎么办？** 部分版本的 `omp acp` 会区分默认值和显式配置。即使 `omp config get tools.approvalMode` 显示 `yolo`，如果只是默认值，[OMP 在 ACP 下仍可能逐次询问](https://github.com/can1357/oh-my-pi/blob/main/packages/coding-agent/src/session/session-tools.ts#L1549-L1559)。可在项目目录运行 `omp config list --scope=project` 和 `omp config list --scope=global`，检查哪一层显式设置了 `tools.approvalMode`。命令和策略以所装版本的 `omp config --help` 和 `omp --help` 为准。
+
+想减少手动确认，可以在 OMP 侧配置审批策略，或在插件配置中指定非 CLI 的 `reviewProvider` 后，用 `/permission` 选择「EXP 自动审查」（[配置说明](#已知限制)）。后者会把审查所需的对话内容交给所选模型。DSH 的「完全权限」不会自动同意 OMP 发来的请求。
 
 <details>
 <summary>让 Claude Code / OpenCode 先询问再执行</summary>
